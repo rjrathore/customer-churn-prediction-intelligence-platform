@@ -7,9 +7,8 @@ from customers.models import Customer
 
 
 # Load trained model
-BASE_DIR = Path.cwd()
+BASE_DIR = Path(__file__).resolve().parent.parent
 MODEL_PATH = BASE_DIR / "ml_models" / "churn_model.pkl"
-
 model = joblib.load(MODEL_PATH)
 
 
