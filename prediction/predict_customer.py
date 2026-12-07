@@ -12,16 +12,20 @@ MODEL_PATH = BASE_DIR / "ml_models" / "churn_model.pkl"
 model = joblib.load(MODEL_PATH)
 
 
-def predict_customer(customer_id):
+def predict_customer(customer_or_id):
 
-    # Find customer in MySQL
-    try:
-        customer = Customer.objects.get(customer_id=customer_id)
-    except Customer.DoesNotExist:
-        print("Customer not found!")
-        return None
+    # Reuse customer object if already provided.
+    # Otherwise, fetch it from the database.
+    if isinstance(customer_or_id, Customer):
+        customer = customer_or_id
+    else:
+        try:
+            customer = Customer.objects.get(
+                customer_id=customer_or_id
+            )
+        except Customer.DoesNotExist:
+            return None
 
-    # Prepare customer data
     customer_data = {
         "gender": customer.gender,
         "senior_citizen": customer.senior_citizen,
@@ -44,16 +48,11 @@ def predict_customer(customer_id):
         "total_charges": float(customer.total_charges)
     }
 
-    # Convert dictionary into DataFrame
     input_data = pd.DataFrame([customer_data])
 
-    # Predict churn
     prediction = model.predict(input_data)[0]
-
-    # Calculate churn probability
     probability = model.predict_proba(input_data)[0][1]
 
-    # Determine risk level
     if probability >= 0.70:
         risk_level = "High"
     elif probability >= 0.40:
@@ -61,29 +60,13 @@ def predict_customer(customer_id):
     else:
         risk_level = "Low"
 
-    # Display results
-    print("\n========== CUSTOMER CHURN PREDICTION ==========")
-
-    print("Customer ID:", customer.customer_id)
-    print("Contract:", customer.contract)
-    print("Tenure:", customer.tenure, "months")
-    print("Monthly Charges:", customer.monthly_charges)
-
-    print("\nChurn Prediction:",
-          "Yes" if prediction == 1 else "No")
-
-    print("Churn Probability:", round(probability * 100, 2), "%")
-
-    print("Risk Level:", risk_level)
-
-    print("===============================================")
-
     return {
         "customer_id": customer.customer_id,
         "prediction": int(prediction),
         "churn_probability": round(float(probability) * 100, 2),
         "risk_level": risk_level
     }
+
 
 
 # Test using the first customer in the database

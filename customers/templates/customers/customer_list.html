@@ -1,4 +1,4 @@
-```html
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -34,7 +34,6 @@
                 <div class="col-md-2">
                     <label class="form-label">Churn Status</label>
                     <select name="churn" class="form-select">
-
                         <option value="">All Customers</option>
 
                         <option value="Yes"
@@ -46,14 +45,12 @@
                             {% if churn_status == "No" %}selected{% endif %}>
                             Active
                         </option>
-
                     </select>
                 </div>
 
                 <div class="col-md-3">
                     <label class="form-label">Contract Type</label>
                     <select name="contract" class="form-select">
-
                         <option value="">All Contracts</option>
 
                         <option value="Month-to-month"
@@ -70,14 +67,12 @@
                             {% if contract_type == "Two year" %}selected{% endif %}>
                             Two year
                         </option>
-
                     </select>
                 </div>
 
                 <div class="col-md-2">
                     <label class="form-label">AI Risk Level</label>
                     <select name="risk" class="form-select">
-
                         <option value="">All Risk Levels</option>
 
                         <option value="High"
@@ -94,7 +89,6 @@
                             {% if risk_level == "Low" %}selected{% endif %}>
                             Low Risk
                         </option>
-
                     </select>
                 </div>
 
@@ -102,7 +96,6 @@
                     <label class="form-label">Sort by Churn Probability</label>
 
                     <select name="sort" class="form-select">
-
                         <option value="">Default Order</option>
 
                         <option value="highest"
@@ -114,12 +107,10 @@
                             {% if sort_by == "lowest" %}selected{% endif %}>
                             Lowest Risk First
                         </option>
-
                     </select>
                 </div>
 
                 <div class="col-md-2 d-flex align-items-end gap-2">
-
                     <button type="submit" class="btn btn-primary">
                         Filter
                     </button>
@@ -128,7 +119,6 @@
                        class="btn btn-secondary">
                         Reset
                     </a>
-
                 </div>
 
             </form>
@@ -183,7 +173,6 @@
                     {% for customer in customers %}
 
                     <tr>
-
                         <td>
                             <a href="{% url 'customer_detail' customer.customer_id %}"
                                class="text-decoration-none fw-bold">
@@ -218,7 +207,6 @@
                         </td>
 
                         <td>{{ customer.churn_probability }}%</td>
-
                     </tr>
 
                     {% empty %}
@@ -235,8 +223,65 @@
 
             </table>
 
+            <!-- Pagination -->
+            <nav aria-label="Customer pagination" class="mt-4">
+
+                <ul class="pagination justify-content-center">
+
+                    {% if page_obj.has_previous %}
+
+                    <li class="page-item">
+                        <a class="page-link"
+                           href="?search={{ search_query|urlencode }}&churn={{ churn_status|urlencode }}&contract={{ contract_type|urlencode }}&risk={{ risk_level|urlencode }}&sort={{ sort_by|urlencode }}&page=1">
+                            First
+                        </a>
+                    </li>
+
+                    <li class="page-item">
+                        <a class="page-link"
+                           href="?search={{ search_query|urlencode }}&churn={{ churn_status|urlencode }}&contract={{ contract_type|urlencode }}&risk={{ risk_level|urlencode }}&sort={{ sort_by|urlencode }}&page={{ page_obj.previous_page_number }}">
+                            Previous
+                        </a>
+                    </li>
+
+                    {% endif %}
+
+                    <li class="page-item active">
+                        <span class="page-link">
+                            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                        </span>
+                    </li>
+
+                    {% if page_obj.has_next %}
+
+                    <li class="page-item">
+                        <a class="page-link"
+                           href="?search={{ search_query|urlencode }}&churn={{ churn_status|urlencode }}&contract={{ contract_type|urlencode }}&risk={{ risk_level|urlencode }}&sort={{ sort_by|urlencode }}&page={{ page_obj.next_page_number }}">
+                            Next
+                        </a>
+                    </li>
+
+                    <li class="page-item">
+                        <a class="page-link"
+                           href="?search={{ search_query|urlencode }}&churn={{ churn_status|urlencode }}&contract={{ contract_type|urlencode }}&risk={{ risk_level|urlencode }}&sort={{ sort_by|urlencode }}&page={{ page_obj.paginator.num_pages }}">
+                            Last
+                        </a>
+                    </li>
+
+                    {% endif %}
+
+                </ul>
+
+            </nav>
+
+            <!-- Records Information -->
+            <p class="text-center text-muted">
+                Showing {{ page_obj.start_index }}–{{ page_obj.end_index }}
+                of {{ page_obj.paginator.count }} customers
+            </p>
+
             <p class="text-muted">
-                Records displayed: {{ customers|length }}
+                Records displayed on this page: {{ customers|length }}
             </p>
 
         </div>
@@ -246,4 +291,3 @@
 
 </body>
 </html>
-```
