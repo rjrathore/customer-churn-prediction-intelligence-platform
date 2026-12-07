@@ -17,3 +17,5 @@ Thumbs.db
 *.sqlite3
 
 staticfiles/
+
+mysql_backup.json
