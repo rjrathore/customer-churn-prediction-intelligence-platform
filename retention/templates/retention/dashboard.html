@@ -1,0 +1,230 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Retention Dashboard</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <style>
+        body {
+            background: #f4f6f9;
+        }
+
+        .dashboard-title {
+            font-weight: 700;
+        }
+
+        .stat-card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+        }
+
+        .stat-number {
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .table-container {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container-fluid p-4">
+
+    <h2 class="dashboard-title mb-1">
+        Customer Retention Dashboard
+    </h2>
+
+    <p class="text-muted mb-4">
+        Monitor churn risks and customer retention offers.
+    </p>
+
+    <!-- Statistics Cards -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-3">
+            <div class="card stat-card p-3">
+                <h6 class="text-muted">Total Offers</h6>
+                <div class="stat-number">{{ total_offers }}</div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card stat-card p-3">
+                <h6 class="text-muted">High Risk Offers</h6>
+                <div class="stat-number text-danger">{{ high_risk }}</div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card stat-card p-3">
+                <h6 class="text-muted">Medium Risk Offers</h6>
+                <div class="stat-number text-warning">{{ medium_risk }}</div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card stat-card p-3">
+                <h6 class="text-muted">Average Discount</h6>
+                <div class="stat-number text-primary">
+                    {{ average_discount }}%
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Offer Status Cards -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+            <div class="card stat-card p-3">
+                <h6 class="text-muted">Pending Offers</h6>
+                <div class="stat-number">{{ pending_offers }}</div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card stat-card p-3">
+                <h6 class="text-muted">Accepted Offers</h6>
+                <div class="stat-number text-success">{{ accepted_offers }}</div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card stat-card p-3">
+                <h6 class="text-muted">Rejected Offers</h6>
+                <div class="stat-number text-danger">{{ rejected_offers }}</div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Retention Offers Table -->
+    <div class="table-container">
+
+        <h5 class="mb-3">Customer Retention Offers</h5>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle">
+
+                <thead class="table-dark">
+                    <tr>
+                        <th>Customer ID</th>
+                        <th>Offer Title</th>
+                        <th>Churn Probability</th>
+                        <th>Risk Level</th>
+                        <th>Discount</th>
+                        <th>Status</th>
+                        <th>Created At</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for offer in offers %}
+
+                    <tr>
+                        <td>{{ offer.customer.customer_id }}</td>
+
+                        <td>{{ offer.offer_title }}</td>
+
+                        <td>
+                            {{ offer.churn_probability|floatformat:2 }}%
+                        </td>
+
+                        <td>
+                            {% if offer.risk_level == "High" %}
+                                <span class="badge bg-danger">High</span>
+                            {% else %}
+                                <span class="badge bg-warning text-dark">
+                                    Medium
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td>{{ offer.discount_percentage }}%</td>
+
+                        <td>
+                            {% if offer.status == "Accepted" %}
+                                <span class="badge bg-success">Accepted</span>
+                            {% elif offer.status == "Rejected" %}
+                                <span class="badge bg-danger">Rejected</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Pending</span>
+                            {% endif %}
+                        </td>
+
+                        <td>{{ offer.created_at|date:"d M Y" }}</td>
+                        <td>
+                         {% if offer.status == "Pending" %}
+
+                        <form method="POST"
+                        action="{% url 'update_offer_status' offer.id %}"
+                        class="d-flex gap-2">
+
+                        {% csrf_token %}
+
+                        <button type="submit"
+                        name="status"
+                value="Accepted"
+                class="btn btn-sm btn-success">
+            Accept
+        </button>
+
+        <button type="submit"
+                name="status"
+                value="Rejected"
+                class="btn btn-sm btn-danger">
+            Reject
+        </button>
+
+    </form>
+
+    {% else %}
+
+    <span class="text-muted">No action</span>
+
+    {% endif %}
+</td>
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="8" class="text-center text-muted">
+                            No retention offers found.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <p class="text-muted small mb-0">
+            Showing up to 100 retention offers.
+        </p>
+
+    </div>
+
+</div>
+
+</body>
+</html>

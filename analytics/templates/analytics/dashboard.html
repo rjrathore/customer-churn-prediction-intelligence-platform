@@ -1,0 +1,211 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Customer Intelligence Dashboard</title>
+
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            background: #f4f6f9;
+        }
+
+        .stat-card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+        }
+
+        .stat-number {
+            font-size: 30px;
+            font-weight: bold;
+        }
+
+        .chart-card {
+            border: none;
+            border-radius: 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar navbar-dark bg-primary">
+    <div class="container">
+        <span class="navbar-brand">
+            Customer Churn Intelligence
+        </span>
+
+        <a href="/prediction/" class="btn btn-light btn-sm">
+            Predict Customer
+        </a>
+    </div>
+</nav>
+
+<div class="container py-5">
+
+    <h2 class="mb-1">Analytics Dashboard</h2>
+
+    <p class="text-muted mb-4">
+        Customer behavior and churn intelligence overview
+    </p>
+
+    <!-- Statistics cards -->
+
+    <div class="row g-4">
+
+        <div class="col-md-4 col-lg">
+            <div class="card stat-card p-3">
+                <p class="text-muted mb-1">Total Customers</p>
+                <div class="stat-number text-primary">
+                    {{ total_customers }}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 col-lg">
+            <div class="card stat-card p-3">
+                <p class="text-muted mb-1">Churned Customers</p>
+                <div class="stat-number text-danger">
+                    {{ churned_customers }}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 col-lg">
+            <div class="card stat-card p-3">
+                <p class="text-muted mb-1">Active Customers</p>
+                <div class="stat-number text-success">
+                    {{ active_customers }}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 col-lg">
+            <div class="card stat-card p-3">
+                <p class="text-muted mb-1">Churn Rate</p>
+                <div class="stat-number text-warning">
+                    {{ churn_rate }}%
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 col-lg">
+            <div class="card stat-card p-3">
+                <p class="text-muted mb-1">High Risk Customers</p>
+                <div class="stat-number text-danger">
+                    {{ high_risk_customers }}
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Charts -->
+
+    <div class="row mt-4 g-4">
+
+        <div class="col-lg-6">
+
+            <div class="card chart-card shadow-sm p-4">
+
+                <h5>Customer Churn Overview</h5>
+
+                <canvas id="churnChart"></canvas>
+
+            </div>
+
+        </div>
+
+        <div class="col-lg-6">
+
+            <div class="card chart-card shadow-sm p-4">
+
+                <h5>Churn Rate by Contract</h5>
+
+                <canvas id="contractChart"></canvas>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+    // Customer churn chart
+
+    new Chart(document.getElementById("churnChart"), {
+
+        type: "doughnut",
+
+        data: {
+            labels: ["Active Customers", "Churned Customers"],
+
+            datasets: [{
+                data: [
+                    {{ active_customers }},
+                    {{ churned_customers }}
+                ],
+
+                backgroundColor: [
+                    "#198754",
+                    "#dc3545"
+                ]
+            }]
+        }
+
+    });
+
+
+    // Contract churn chart
+
+    new Chart(document.getElementById("contractChart"), {
+
+        type: "bar",
+
+        data: {
+            labels: {{ contract_labels|safe }},
+
+            datasets: [{
+                label: "Churn Rate (%)",
+
+                data: {{ contract_churn_rates|safe }},
+
+                backgroundColor: "#0d6efd"
+            }]
+        },
+
+        options: {
+            responsive: true,
+
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 100,
+                    title: {
+                        display: true,
+                        text: "Churn Rate (%)"
+                    }
+                }
+            }
+        }
+
+    });
+
+</script>
+
+</body>
+</html>

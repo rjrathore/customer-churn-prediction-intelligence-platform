@@ -1,0 +1,207 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Segmentation Dashboard</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            background: #f4f6f9;
+        }
+
+        .dashboard-card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.07);
+        }
+
+        .stat-number {
+            font-size: 28px;
+            font-weight: bold;
+            color: #2563eb;
+        }
+
+        .page-title {
+            font-weight: 700;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container-fluid p-4">
+
+    <h2 class="page-title mb-1">
+        Customer Segmentation Dashboard
+    </h2>
+
+    <p class="text-muted mb-4">
+        Analyze customer groups using K-Means clustering.
+    </p>
+
+    {% if error %}
+
+        <div class="alert alert-danger">
+            {{ error }}
+        </div>
+
+    {% else %}
+
+    <!-- KPI Cards -->
+    <div class="row g-4 mb-4">
+
+        <div class="col-md-6">
+            <div class="card dashboard-card p-4">
+                <h6 class="text-muted">Total Customers</h6>
+                <div class="stat-number">
+                    {{ total_customers }}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card dashboard-card p-4">
+                <h6 class="text-muted">Total Segments</h6>
+                <div class="stat-number">
+                    {{ total_segments }}
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Chart -->
+    <div class="card dashboard-card p-4 mb-4">
+
+        <h5 class="mb-3">Customer Distribution</h5>
+
+        <div style="max-width: 650px;">
+            <canvas id="segmentChart"></canvas>
+        </div>
+
+    </div>
+
+    <!-- Segment Summary -->
+    <div class="card dashboard-card p-4 mb-4">
+
+        <h5 class="mb-3">Segment Analysis</h5>
+
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover">
+
+                <thead class="table-dark">
+                    <tr>
+                        <th>Segment</th>
+                        <th>Customers</th>
+                        <th>Average Tenure</th>
+                        <th>Average Monthly Charges</th>
+                        <th>Average Total Charges</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for item in summary %}
+                    <tr>
+                        <td>Segment {{ item.segment }}</td>
+                        <td>{{ item.customer_count }}</td>
+                        <td>{{ item.average_tenure|floatformat:2 }} months</td>
+                        <td>${{ item.average_monthly_charges|floatformat:2 }}</td>
+                        <td>${{ item.average_total_charges|floatformat:2 }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5">No segment data available.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+        </div>
+
+    </div>
+
+    <!-- Customer Details -->
+    <div class="card dashboard-card p-4">
+
+        <h5 class="mb-3">Customer Segment Details</h5>
+
+        <div class="table-responsive">
+            <table class="table table-striped">
+
+                <thead class="table-dark">
+                    <tr>
+                        <th>Customer ID</th>
+                        <th>Gender</th>
+                        <th>Tenure</th>
+                        <th>Monthly Charges</th>
+                        <th>Segment</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for customer in customers %}
+                    <tr>
+                        <td>{{ customer.customer_id }}</td>
+                        <td>{{ customer.gender }}</td>
+                        <td>{{ customer.tenure }} months</td>
+                        <td>${{ customer.monthly_charges|floatformat:2 }}</td>
+                        <td>
+                            <span class="badge bg-primary">
+                                Segment {{ customer.segment }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5">No customers available.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+        </div>
+
+        <p class="text-muted">
+            Showing the first 50 customers.
+        </p>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+<script>
+    const labels = {{ chart_labels|safe }};
+    const values = {{ chart_values|safe }};
+
+    if (labels.length > 0) {
+        new Chart(document.getElementById("segmentChart"), {
+            type: "doughnut",
+            data: {
+                labels: labels.map(item => "Segment " + item),
+                datasets: [{
+                    data: values,
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: "bottom"
+                    }
+                }
+            }
+        });
+    }
+</script>
+
+</body>
+</html>
