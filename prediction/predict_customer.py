@@ -6,16 +6,38 @@ from pathlib import Path
 from customers.models import Customer
 
 
-# Load trained model
+# Load trained model only once
 BASE_DIR = Path(__file__).resolve().parent.parent
 MODEL_PATH = BASE_DIR / "ml_models" / "churn_model.pkl"
 model = joblib.load(MODEL_PATH)
 
 
+def predict_customer_data(customer_data):
+
+    input_data = pd.DataFrame([customer_data])
+
+    prediction = int(model.predict(input_data)[0])
+
+    probability = float(
+        model.predict_proba(input_data)[0][1]
+    )
+
+    if probability >= 0.70:
+        risk_level = "High"
+    elif probability >= 0.40:
+        risk_level = "Medium"
+    else:
+        risk_level = "Low"
+
+    return {
+        "prediction": prediction,
+        "churn_probability": round(probability * 100, 2),
+        "risk_level": risk_level
+    }
+
+
 def predict_customer(customer_or_id):
 
-    # Reuse customer object if already provided.
-    # Otherwise, fetch it from the database.
     if isinstance(customer_or_id, Customer):
         customer = customer_or_id
     else:
@@ -48,32 +70,7 @@ def predict_customer(customer_or_id):
         "total_charges": float(customer.total_charges)
     }
 
-    input_data = pd.DataFrame([customer_data])
+    result = predict_customer_data(customer_data)
+    result["customer_id"] = customer.customer_id
 
-    prediction = model.predict(input_data)[0]
-    probability = model.predict_proba(input_data)[0][1]
-
-    if probability >= 0.70:
-        risk_level = "High"
-    elif probability >= 0.40:
-        risk_level = "Medium"
-    else:
-        risk_level = "Low"
-
-    return {
-        "customer_id": customer.customer_id,
-        "prediction": int(prediction),
-        "churn_probability": round(float(probability) * 100, 2),
-        "risk_level": risk_level
-    }
-
-
-
-# Test using the first customer in the database
-if __name__ == "__main__":
-    first_customer = Customer.objects.first()
-
-    if first_customer:
-        predict_customer(first_customer.customer_id)
-    else:
-        print("No customers available!")
+    return result
