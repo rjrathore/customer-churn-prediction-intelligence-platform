@@ -1,6 +1,6 @@
 # Customer Churn Prediction & Intelligence Platform
 
-An AI-powered Customer Churn Prediction and Intelligence Platform built using Python, Django, MySQL, Pandas, and Machine Learning.
+An AI-powered Customer Churn Prediction and Intelligence Platform built using Python, Django, MySQL/PostgreSQL, Pandas, and Machine Learning.
 
 The platform helps businesses identify customers who are likely to leave their services, analyze customer behavior, segment customers, and manage targeted retention offers.
 
@@ -28,7 +28,7 @@ It also provides analytics dashboards, customer segmentation, and retention offe
 |---|---|
 | Python | Backend programming |
 | Django | Web application framework |
-| MySQL | Database management |
+| MySQL/PostgreSQL | Database management |
 | Pandas | Data manipulation |
 | NumPy | Numerical operations |
 | Scikit-learn | Machine Learning |
@@ -36,6 +36,9 @@ It also provides analytics dashboards, customer segmentation, and retention offe
 | Bootstrap 5 | Frontend styling |
 | Chart.js | Interactive dashboard charts |
 | HTML | Web page structure |
+| Gunicorn | Production WSGI server |
+| Whitenoise | Static file serving |
+| dj-database-url | Environment-based database configuration |
 
 ## 4. Machine Learning Models
 
@@ -77,6 +80,9 @@ Logistic Regression was selected as the final churn prediction model based on th
 13. AI Risk-Level Classification
 14. Churn Probability Sorting
 15. CSV Report Export
+16. Manual Customer Churn Prediction
+17. Customer Dashboard Pagination
+18. Render and Environment-Based Deployment Support
 
 ## 7. Churn Prediction Performance
 
@@ -110,6 +116,7 @@ The platform provides the following dashboards:
 - Customer Segmentation Dashboard
 - Retention Management Dashboard
 - Individual Churn Prediction Page
+- Manual Churn Prediction Page
 
 ## 10. Project Structure
 
@@ -126,7 +133,7 @@ customer_churn_project/
 ├── config/
 ├── dataset/
 ├── ml_models/
-├── templates/
+├── staticfiles/
 │
 ├── manage.py
 └── README.md
@@ -137,8 +144,8 @@ customer_churn_project/
 ### Step 1: Clone the Repository
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
-cd customer_churn_project
+git clone https://github.com/rjrathore/customer-churn-prediction-intelligence-platform.git
+cd customer-churn-prediction-intelligence-platform
 ```
 
 ### Step 2: Create Virtual Environment
@@ -157,7 +164,7 @@ venv\Scripts\Activate.ps1
 
 ### Step 4: Install Dependencies
 
-If a `requirements.txt` file is included:
+Install the project dependencies:
 
 ```bash
 pip install -r requirements.txt
@@ -171,14 +178,28 @@ Create a MySQL database:
 CREATE DATABASE customer_churn_db;
 ```
 
-Copy `.env.example` to `.env`, then set your database credentials and a unique
-Django secret key in `.env`. Generate a secret key with:
+Copy `.env.example` to `.env`, then set the Django secret key and database credentials.
+Generate a secret key with:
 
 ```bash
 python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
 ```
 
 Keep `.env` private; it is excluded from Git.
+
+For hosted environments such as Render, set a `DATABASE_URL` instead of using
+the local MySQL variables. The application also supports PostgreSQL database
+URLs through `dj-database-url`.
+
+Important environment variables:
+
+| Variable | Purpose |
+|---|---|
+| `DJANGO_SECRET_KEY` | Django secret key |
+| `DEBUG` | Set to `False` in production |
+| `ALLOWED_HOSTS` | Comma-separated allowed hostnames |
+| `DATABASE_URL` | Hosted PostgreSQL/MySQL database URL |
+| `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT` | Local MySQL credentials |
 
 ### Step 6: Apply Migrations
 
@@ -198,12 +219,44 @@ Open the application:
 http://127.0.0.1:8000/
 ```
 
+Open the manual prediction page directly at:
+
+```text
+http://127.0.0.1:8000/prediction/manual/
+```
+
+The customer management dashboard now shows 25 customer records per page and
+includes links for existing-customer prediction and manual churn prediction.
+
 **Note:** Configure the dataset, trained model files, database credentials, and required dependencies before running the application.
 
-## 12. Future Scope
+## 12. Production Deployment
+
+The project includes deployment-ready settings for hosting platforms:
+
+- Uses `DJANGO_SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS`, and `DATABASE_URL` environment variables.
+- Supports database URLs through `dj-database-url`.
+- Uses WhiteNoise to serve static files in production.
+- Uses Gunicorn as the production WSGI server.
+- Includes console error logging for deployed environments.
+
+For Render or another hosted environment:
+
+1. Add the required environment variables from the setup section.
+2. Use `pip install -r requirements.txt` as the build command.
+3. Run `python manage.py migrate` after deployment or as a release command.
+4. Configure the service to run Django with Gunicorn.
+
+Example Gunicorn command:
+
+```bash
+gunicorn config.wsgi:application
+```
+
+## 13. Future Scope
 
 This project demonstrates a machine-learning-based approach to customer churn analysis and retention management. Its results can help businesses prioritize customer retention efforts.
 
-## 13. Author
+## 14. Author
 
-Developed as a Python, Django, MySQL, and Machine Learning project.
+Developed as a Python, Django, MySQL/PostgreSQL, and Machine Learning project.
